@@ -1,0 +1,423 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+% TPC video deck: ANRF/ARG/2026/010258 (DARC). Build: latexmk -pdf tpc-deck.tex
+\usepackage[T1]{fontenc}
+\usepackage[default]{sourcesanspro}
+\usepackage{booktabs,array,tabularx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.misc,fit,backgrounds,shadows}
+
+% ── palette (from the proposal) ─────────────────────────────────────────────
+\definecolor{theme}{HTML}{0E5A8A}
+\definecolor{accent}{HTML}{F39C12}
+\definecolor{softbg}{HTML}{F2F7FB}
+\definecolor{ink}{HTML}{22313F}
+\definecolor{iith}{HTML}{E8572A}
+\definecolor{iitbh}{HTML}{4B3A8C}
+
+% ── minimal theme ───────────────────────────────────────────────────────────
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{structure}{fg=theme}
+\setbeamercolor{alerted text}{fg=accent!90!black}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamertemplate{frametitle}{%
+  \vspace*{0.55em}\hspace*{-0.1em}\usebeamerfont{frametitle}\color{theme}\insertframetitle\par
+  \vspace*{0.15em}{\color{accent}\rule{2.2em}{2pt}}\par\vspace*{-0.3em}}
+\setbeamertemplate{footline}{%
+  \hspace*{1.2em}{\color{theme!70}\scriptsize\bfseries DARC}%
+  {\color{ink!45}\scriptsize\quad Design and Analysis of Rapid Cryptography \quad ANRF/ARG/2026/010258}%
+  \hfill{\color{ink!45}\scriptsize\insertframenumber}\hspace*{1.2em}\vspace*{0.7em}}
+\setbeamertemplate{itemize item}{\color{accent}\raisebox{0.15ex}{\scriptsize$\blacktriangleright$}}
+\setbeamertemplate{itemize subitem}{\color{theme!70}\textendash}
+\setlength{\leftmargini}{1.1em}
+\setbeamercolor{block body}{bg=softbg,fg=ink}
+
+\newcommand{\cipher}[1]{\textsf{\bfseries #1}}
+\newcommand{\Rs}{Rs\,}
+% circular logo badge: \circlogo{file}{diameter}{ring colour}
+\newcommand{\circlogo}[3]{%
+  \begin{tikzpicture}[baseline=(c.center)]
+    \coordinate (c) at (0,0);
+    \fill[white] (c) circle (#2/2);
+    \begin{scope}
+      \clip (c) circle (#2/2 - 0.6pt);
+      \node[inner sep=0] at (c) {\includegraphics[width=#2]{#1}};
+    \end{scope}
+  \end{tikzpicture}}
+% inside a tikzpicture: \circlogoin{coord}{file}{diameter}{ring colour}
+\newcommand{\circlogoin}[4]{%
+  \fill[white] (#1) circle (#3/2);
+  \begin{scope}\clip (#1) circle (#3/2 - 0.6pt);
+    \node[inner sep=0] at (#1) {\includegraphics[width=#3]{#2}};\end{scope}
+}
+\newcommand{\atkc}[2]{{\small\bfseries #1}\\{\scriptsize\itshape #2}}
+\newcommand{\tgt}{{\color{accent!85!black}\raisebox{0.1ex}{\tiny$\blacktriangleright$}\,}}
+% team card, inside a tikzpicture:
+% \personcard{id}{x}{logo file}{colour}{name}{role}{institute}{specialism}{b1}{b2}{b3}
+\newcommand{\personcard}[8]{%
+  \coordinate (L#1) at (#2,0);
+  \circlogoin{L#1}{logos/#3}{1.15cm}{}
+  \node[anchor=west, align=left] (n#1) at ([xshift=0.75cm]L#1)
+    {{\large\bfseries #5}\;{\color{ink!60}#6}\\ \footnotesize\color{ink!75}#7};
+  \def\pcid{#1}\def\pccol{#4}\def\pcspec{#8}\personcardbody}
+\newcommand{\personcardbody}[3]{%
+  \node[anchor=north west, text width=6.45cm, align=left, inner sep=0] (b\pcid) at ([xshift=-0.55cm,yshift=-0.85cm]L\pcid)
+    {{\color{\pccol!85!black}\bfseries\itshape \pcspec}\\[3pt]
+     \footnotesize\tgt #1\\[1pt]\tgt #2\\[1pt]\tgt #3};
+  \begin{scope}[on background layer]
+    \node[draw=\pccol!45, fill=\pccol!5, rounded corners=4pt, line width=0.8pt, inner sep=7pt,
+          fit={([shift={(-0.55,0.58)}]L\pcid)(n\pcid)(b\pcid)}] (card\pcid) {};
+  \end{scope}}
+\newcommand{\wptag}[2]{{\setlength{\fboxsep}{1.6pt}\colorbox{#1}{\textcolor{white}{\tiny\bfseries #2}}}}
+\tikzset{
+  card/.style={draw=#1!55, fill=#1!6, rounded corners=3pt, line width=0.8pt,
+               align=left, inner sep=6pt, text=ink},
+  card/.default=theme,
+  br/.style={draw=#1, fill=#1!12, rounded corners=4pt, line width=0.9pt,
+             minimum width=3.0cm, minimum height=0.95cm, align=center, text=ink},
+  atk/.style={draw=#1!75!black, fill=#1!14, rounded corners=4pt, line width=0.9pt,
+              align=center, inner sep=6pt, text=ink, drop shadow={opacity=0.15}},
+  tag/.style={fill=#1, text=white, rounded corners=2pt, font=\scriptsize\bfseries,
+              inner sep=2.5pt},
+}
+
+\begin{document}
+
+% ─── 1. Title ──────────────────────────────────────────────────────────────
+{\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[theme] (current page.north west) rectangle ([yshift=-0.55\paperheight]current page.north east);
+  \fill[accent] ([yshift=-0.55\paperheight]current page.north west) rectangle ([yshift=-0.55\paperheight-3pt]current page.north east);
+  \node[anchor=west, text=white, font=\fontsize{40}{44}\selectfont\bfseries]
+    at ([xshift=1.4cm,yshift=-2.3cm]current page.north west) {DARC};
+  \node[anchor=west, text=white, font=\Large]
+    at ([xshift=1.45cm,yshift=-3.35cm]current page.north west) {Design and Analysis of Rapid Cryptography};
+  \node[anchor=west, text=white!80!theme, font=\small]
+    at ([xshift=1.45cm,yshift=-4.15cm]current page.north west)
+    {Advanced Research Grant \textbullet{} Use-inspired Basic Research \textbullet{} 48 months \textbullet{} ANRF/ARG/2026/010258};
+  % investigators
+  \coordinate (l1) at ([xshift=2.15cm,yshift=1.9cm]current page.south west);
+  \circlogoin{l1}{logos/iith-emblem.png}{1.5cm}{iith}
+  \node[anchor=west, align=left, font=\normalsize] at ([xshift=1.0cm]l1)
+    {\textbf{Shibam Ghosh} \textcolor{ink!60}{(PI)}\\ \small IIT Hyderabad};
+  \coordinate (l2) at ([xshift=9.35cm,yshift=1.9cm]current page.south west);
+  \circlogoin{l2}{logos/iitbh.png}{1.5cm}{iitbh}
+  \node[anchor=west, align=left, font=\normalsize] at ([xshift=1.0cm]l2)
+    {\textbf{Dhiman Saha} \textcolor{ink!60}{(Co-PI)}\\ \small IIT Bhilai};
+  \node[anchor=south east, font=\scriptsize, text=ink!50]
+    at ([xshift=-0.6cm,yshift=0.35cm]current page.south east) {Video for the Empowered TPC, 14 December 2026};
+\end{tikzpicture}
+\end{frame}}
+
+% ─── 2. Why low latency ────────────────────────────────────────────────────
+\begin{frame}{Why low-latency cryptography}
+\vspace{0.4em}
+\begin{beamercolorbox}[rounded=true,sep=5pt]{block body}\small
+\textbf{\color{theme}Latency} is the time from input to output of one encryption.
+In hardware, it is the delay of the circuit's longest path.
+A \textbf{low-latency} cipher encrypts within one clock cycle.
+\end{beamercolorbox}
+\vspace{0.2em}
+{\centering
+\begin{tikzpicture}[font=\small, >=Stealth]
+  \node[card, minimum width=2.3cm, minimum height=0.95cm, align=center, font=\small\bfseries] (cpu) {CPU core};
+  \node[card=accent, right=1.4cm of cpu, minimum width=3.2cm, minimum height=0.95cm, align=center] (ciph)
+    {\textbf{block cipher}\\[-1pt]\scriptsize all rounds in one clock cycle};
+  \node[card, right=1.4cm of ciph, minimum width=2.3cm, minimum height=0.95cm, align=center, font=\small\bfseries] (mem) {Memory / cache};
+  \draw[->, line width=1pt, theme] (cpu) -- (ciph);
+  \draw[->, line width=1pt, theme] (ciph) -- (mem);
+  \node[below=0.2cm of ciph, font=\scriptsize, text=ink!80, align=center, text width=11.5cm] (uses)
+    {memory encryption \cipher{QARMAv2}, \cipher{ARADI} \quad\textbullet\quad pointer authentication \cipher{QARMA} (Arm PAC)\\
+     cache randomisation \cipher{SCARF} \quad\textbullet\quad code encryption \cipher{ChiLow}};
+\end{tikzpicture}\par}
+\vspace{0.1em}
+\begin{columns}[T,onlytextwidth]
+\column{0.31\textwidth}
+\begin{beamercolorbox}[rounded=true,sep=5pt]{block body}
+\textbf{\color{theme}Gap 1: analysis}\\[1pt]\footnotesize
+New designs with little third-party cryptanalysis and no tailored tools.
+\end{beamercolorbox}
+\column{0.31\textwidth}
+\begin{beamercolorbox}[rounded=true,sep=5pt]{block body}
+\textbf{\color{theme}Gap 2: hardware}\\[1pt]\footnotesize
+Fully unrolled circuits expose every round at once to faults and probing.
+\end{beamercolorbox}
+\column{0.31\textwidth}
+\begin{beamercolorbox}[rounded=true,sep=5pt]{block body}
+\textbf{\color{theme}Gap 3: design}\\[1pt]\footnotesize
+No indigenous low-latency cipher designed with all three threats in mind.
+\end{beamercolorbox}
+\end{columns}
+\end{frame}
+
+% ─── 2a. Applications (recreated from Shibam's seminar deck, frame 8) ─────
+\begin{frame}{Applications of low-latency cryptography}
+\vspace{0.4em}
+\begin{center}
+\begin{tikzpicture}[font=\small, >=Stealth,
+    lf/.style={draw=ink!45, fill=ink!4, rounded corners=3pt, line width=0.6pt,
+               minimum width=2.3cm, minimum height=0.8cm, align=center, font=\footnotesize, text=ink}]
+  \node[draw=iith, fill=iith!10, rounded corners=4pt, line width=1.1pt, inner sep=7pt,
+        font=\bfseries] (root) at (0,0) {Low-Latency Cryptography};
+  \node[br=theme]  (mem)  at (-4.6,-1.7) {Memory\\Encryption};
+  \node[br=iitbh]  (code) at ( 0.0,-1.7) {Code\\Encryption};
+  \node[br=accent] (arch) at ( 4.6,-1.7) {Microarchitectural\\Security};
+  \draw[iith!80!black, line width=1pt] (root.south) -- ++(0,-0.4) coordinate (j);
+  \draw[iith!80!black, line width=1pt] (mem.north |- j) -- (arch.north |- j);
+  \foreach \n in {mem,code,arch} \draw[iith!80!black, line width=1pt] (\n.north |- j) -- (\n.north);
+  % leaves under microarchitectural security
+  \node[lf] (pac)  at (2.15,-3.55) {Pointer\\Authentication};
+  \node[lf] (cache)at (3.75,-4.45) {Cache\\Randomization};
+  \node[lf] (boot) at (5.35,-3.55) {Secure Boot};
+  \node[lf] (tz)   at (6.95,-4.45) {TrustZone};
+  \draw[ink!60, line width=0.8pt] (arch.south) -- ++(0,-0.45) coordinate (k);
+  \draw[ink!60, line width=0.8pt] (pac.north |- k) -- (tz.north |- k);
+  \foreach \n in {pac,cache,boot,tz} \draw[ink!60, line width=0.8pt] (\n.north |- k) -- (\n.north);
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+% ─── 2b. Attack landscape (recreated from Shibam's seminar deck, frame 9; fault attacks added) ─
+\begin{frame}{A landscape of microarchitectural and physical attacks}
+\vspace{-0.2em}
+\begin{center}
+\begin{tikzpicture}[font=\small]
+  % cache
+  \node[atk=magenta, rotate=4]  at (-5.1, 1.85) {\atkc{Prime+Probe}{CT-RSA 2006}};
+  \node[atk=magenta, rotate=-5] at (-5.2, 0.15) {\atkc{Evict+Reload}{USENIX Security 2015}};
+  \node[atk=magenta, rotate=5]  at ( 1.3, 1.9)  {\atkc{Flush+Reload}{USENIX Security 2014}};
+  % speculative
+  \node[atk=accent, rotate=-4]  at (-1.9, 1.75) {\atkc{Spectre}{IEEE S\&P 2019}};
+  \node[atk=accent, rotate=6]   at (-1.7, 0.1)  {\atkc{Meltdown}{USENIX Security 2018}};
+  % code reuse
+  \node[atk=green, rotate=6]    at ( 5.2, 0.15) {\atkc{Return-to-libc}{CCS 2010}};
+  % physical: memory
+  \node[atk=cyan, rotate=5]     at (-4.8,-1.55) {\atkc{Cold Boot}{USENIX Security 2008}};
+  % fault attacks
+  \node[atk=red, rotate=-5]     at ( 5.2, 1.75) {\atkc{Differential Fault Analysis}{Biham--Shamir, CRYPTO 1997}};
+  \node[atk=red, rotate=-4]     at ( 1.7, 0.15) {\atkc{CLKSCREW}{USENIX Security 2017}};
+  \node[atk=red, rotate=-4]     at (-1.4,-1.6)  {\atkc{Row Hammer}{ISCA 2014}};
+  \node[atk=red, rotate=4]      at ( 1.9,-1.5)  {\atkc{Plundervolt}{IEEE S\&P 2020}};
+  \node[atk=red, rotate=-5]     at ( 5.1,-1.55) {\atkc{VoltPillager}{USENIX Security 2021}};
+  % legend
+  \node[font=\scriptsize, text=ink!80] at (0,-2.85) {%
+    \tikz[baseline=-0.6ex]\fill[magenta!35, draw=magenta!75!black] (0,0) rectangle (0.28,0.2);\;cache\qquad
+    \tikz[baseline=-0.6ex]\fill[accent!35, draw=accent!75!black] (0,0) rectangle (0.28,0.2);\;speculative execution\qquad
+    \tikz[baseline=-0.6ex]\fill[green!35, draw=green!75!black] (0,0) rectangle (0.28,0.2);\;code reuse\qquad
+    \tikz[baseline=-0.6ex]\fill[cyan!35, draw=cyan!75!black] (0,0) rectangle (0.28,0.2);\;memory remanence\qquad
+    \tikz[baseline=-0.6ex]\fill[red!35, draw=red!75!black] (0,0) rectangle (0.28,0.2);\;\textbf{fault injection}};
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+% ─── 2c. Data in use (recreated from Shibam's seminar deck, frame 11) ─────
+\begin{frame}{How to protect data while it is in use?}
+\vspace{0.2em}
+\begin{center}
+\begin{tikzpicture}[font=\small, >=Stealth,
+    bx/.style={draw=ink, rounded corners=3pt, line width=0.8pt, fill=white,
+               minimum width=3.6cm, minimum height=0.68cm, align=center, text=ink},
+    dbl/.style={{Stealth[length=4pt,width=4pt]}-{Stealth[length=4pt,width=4pt]}, line width=1pt, ink}]
+  % SoC
+  \node[bx] (cpu) at (0,0) {CPU Core};
+  \node[bx] (cac) at (0,-1.3) {Caches};
+  \node[bx, fill=green!22, minimum width=4.2cm] (mee) at (0,-2.5) {Memory Encryption Engine (MEE)};
+  \draw[dbl] (cpu) -- (cac);
+  \draw[dbl] (cac) -- node[right, font=\scriptsize]{Plaintext} (mee);
+  \begin{scope}[on background layer]
+    \node[draw=green!55!black, rounded corners=4pt, line width=0.9pt, fit=(cpu)(cac)(mee), inner sep=9pt, inner ysep=10pt] (soc) {};
+  \end{scope}
+  \node[anchor=north west, font=\small, inner sep=3pt] at (soc.north west) {SoC};
+  % RAM
+  \node[bx] (enc) at (0,-4.85) {$\widetilde{E}_K\,(\mathit{data}[\texttt{addr}])$};
+  \node[draw=red!75!black, rounded corners=4pt, line width=0.9pt, fit=(enc), inner sep=8pt, inner ysep=10pt, yshift=3pt] (ram) {};
+  \node[anchor=north west, font=\small, inner sep=3pt] at (ram.north west) {RAM};
+  \draw[dbl] (mee.south) -- node[right, font=\scriptsize]{Ciphertext} (ram.north);
+  % TBC zoom
+  \node[draw=blue!70!black, fill=green!22, line width=1pt, minimum size=1.15cm] (E) at (6.6,-1.6) {$\widetilde{E}_K$};
+  \node (P) at (6.6,0.05) {P};
+  \node (C) at (6.6,-3.25) {C};
+  \node (K) at (4.95,-1.6) {K};
+  \node[draw=ink, fill=accent!22, minimum height=0.6cm, inner sep=4pt] (addr) at (8.55,-1.6) {Address};
+  \draw[->, line width=0.8pt] (P) -- (E);
+  \draw[->, line width=0.8pt] (E) -- (C);
+  \draw[->, line width=0.8pt] (K) -- (E);
+  \draw[->, line width=0.8pt] (addr) -- node[above, font=\scriptsize\itshape]{T} (E);
+  \node[draw=magenta!80, dashed, rounded corners=5pt, line width=0.9pt, fit=(E)(K)(addr), inner sep=8pt, inner ysep=14pt] (tbc) {};
+  \node[anchor=north east, font=\small\bfseries, text=magenta!85!black] at (tbc.north east) {TBC};
+  \draw[dashed, ink!55] (mee.north east) -- (tbc.north west);
+  \draw[dashed, ink!55] (mee.south east) -- (tbc.south west);
+  % example schemes
+  \node[font=\footnotesize\bfseries, text=ink] (ex) at (6.8,-4.05) {Example schemes};
+  \foreach \s/\x in {Intel SGX/4.85, Intel TDX/6.15, AMD SEV/7.45, Arm CCA/8.75}
+    \node[draw=magenta!60, fill=magenta!7, rounded corners=4pt, font=\scriptsize, minimum width=1.15cm,
+          minimum height=0.55cm, inner sep=2pt] at (\x,-4.7) {\s};
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+% ─── 3. Team ───────────────────────────────────────────────────────────────
+\begin{frame}{Team}
+\vspace{0.2em}
+\begin{center}
+\begin{tikzpicture}[font=\small]
+  \personcard{A}{0}{iith-emblem.png}{iith}{Shibam Ghosh}{PI}{IIT Hyderabad}{Low-latency design and cryptanalysis}
+    {Co-designer of \cipher{QARMAv2} (Arm), \cipher{ChiLow} (ST)}
+    {Attacks on \cipher{Arm PAC} and NSA's \cipher{ARADI}}
+    {Best 6-round \cipher{AES} attack (EUROCRYPT'24)}
+  \personcard{B}{7.2}{iitbh.png}{iitbh}{Dhiman Saha}{Co-PI}{IIT Bhilai}{Fault attacks and hardware security}
+    {First external \cipher{SCARF} attack (ASIACRYPT'24)}
+    {Leads the NQM-funded \cipher{fault-injection lab}}
+    {PI, MeitY \cipher{FinTeQ} project (2023--26)}
+  % joint link
+  \coordinate (cA) at ([yshift=-7pt]bA.south);
+  \coordinate (cB) at ([yshift=-7pt]bB.south);
+  \path (cA) -- coordinate[pos=0.5] (mid) (cB);
+  \node[card, align=center, text width=10.5cm, font=\footnotesize, anchor=north, inner sep=4pt] (joint) at ([yshift=-0.3cm]mid)
+    {\textbf{\color{theme}\small 4 joint papers since 2023}\quad DiFA \textbullet{} BIZness \textbullet{} ToFA \textbullet{} zero-sum\\
+     every fault attack validated on hardware};
+  \draw[theme!70, line width=1pt] (cA) -- (cA |- joint.north);
+  \draw[theme!70, line width=1pt] (cB) -- (cB |- joint.north);
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+% ─── 4+5. Objectives and approach (merged) ─────────────────────────────────
+\begin{frame}{Objectives and deliverables}
+\vspace{-0.6em}
+\begin{center}
+\begin{tikzpicture}[font=\small, >=Stealth, node distance=0.24cm,
+    th/.style={card, text width=5.5cm, inner sep=5pt},
+    wp/.style={anchor=center, inner sep=0}]
+  \node[th] (t1) {\textbf{\color{theme}O1 Automated cryptanalysis}\\[1pt]
+     \scriptsize CP/SAT/MILP, GPU, ML hybrids\\
+     \scriptsize\tgt new attacks on $\geq$\,2 of 4 target ciphers};
+  \node[th, below=of t1] (t2) {\textbf{\color{theme}O2 Physical attacks}\\[1pt]
+     \scriptsize fault search, EMFI on unrolled hardware\\
+     \scriptsize\tgt fault tool; attack shown on hardware};
+  \node[th, below=of t2] (t3) {\textbf{\color{theme}O3 Microarchitectural security}\\[1pt]
+     \scriptsize PAC, memory encryption, caches\\
+     \scriptsize\tgt evaluate $\geq$\,1 deployed mechanism};
+  \node[wp] at ([xshift=-1.2cm]t1.north east) {\wptag{iith}{WP1, WP2 \,IITH}};
+  \node[wp] at ([xshift=-1.0cm]t2.north east) {\wptag{iitbh}{WP3 \,IIT Bhilai}};
+  \node[wp] at ([xshift=-0.8cm]t3.north east) {\wptag{theme}{WP4 \,joint}};
+  \node[card=accent, text width=3.0cm, right=1.05cm of t2, align=center] (t4)
+    {\textbf{\color{accent!80!black}O4 Design}\\[2pt]\scriptsize design criteria and\\\scriptsize the indigenous \cipher{DARC}\\[3pt]
+     \scriptsize\tgt public specification,\\\scriptsize benchmarked against\\\scriptsize \cipher{PRINCEv2}, \mbox{\cipher{QARMAv2},}\\\scriptsize \cipher{ARADI}};
+  \node[wp] at (t4.north) {\wptag{theme}{WP5 \,joint}};
+  \draw[->, line width=1pt, theme!70] (t1.east) to[out=0,in=135] (t4.north west);
+  \draw[->, line width=1pt, theme!70] (t2.east) -- (t4.west);
+  \draw[->, line width=1pt, theme!70] (t3.east) to[out=0,in=-135] (t4.south west);
+  \node[font=\tiny, text=ink!65, align=center] at ($(t2.east)!0.5!(t4.west)+(0,1.1)$) {weak\\structures};
+  \node[font=\tiny, text=ink!65, align=center, fill=white, inner sep=1pt] at ($(t2.east)!0.5!(t4.west)$) {exposed\\parts};
+  \node[font=\tiny, text=ink!65, align=center] at ($(t2.east)!0.5!(t4.west)+(0,-1.1)$) {threat\\model};
+  \node[card, anchor=north west, text width=2.95cm, font=\scriptsize] (int) at ([xshift=0.35cm]t4.east |- t1.north)
+    {\textbf{\color{theme}\small Two sites}\\[2pt]
+     shared repository\\ fortnightly meetings\\ 2 visits a year\\ postdocs link the sites};
+  \node[card=accent, anchor=south west, text width=2.95cm, font=\scriptsize] (o5) at ([xshift=0.35cm]t4.east |- t3.south)
+    {\textbf{\color{accent!80!black}\small O5 Training}\\[1pt]
+     open-source tools\\ \tgt 2 PhDs, 2 postdocs};
+  \node[wp] at (o5.north) {\wptag{theme}{WP6 \,both}};
+\end{tikzpicture}
+\end{center}
+\vspace{-0.5em}
+\begin{beamercolorbox}[rounded=true,sep=4pt]{block body}\footnotesize
+\textbf{\color{theme}Also delivered:} open model library \textbullet{} hybrid ML framework \textbullet{} hardening guidelines \textbullet{} countermeasures\\
+\textbf{\color{theme}8 milestones over 48 months}, four of them by month 36 for the 3+1 review
+\end{beamercolorbox}
+\end{frame}
+
+% ─── 7. Budget ─────────────────────────────────────────────────────────────
+\begin{frame}{Budget: \Rs 2.07 crore over four years}
+\begin{columns}[c,onlytextwidth]
+\column{0.56\textwidth}
+\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l r r r@{}}
+\toprule
+\textcolor{ink!60}{\Rs lakh} & \textbf{IITH} & \textbf{IIT Bhilai} & \textbf{Total} \\
+\midrule
+Research personnel & 52.93 & 52.93 & \textbf{105.86} \\
+Equipment          & 29.44 & 17.45 & \textbf{46.89} \\
+Overhead           & 18.97 & 15.58 & \textbf{34.55} \\
+Consumables        &  6.00 &  4.00 & \textbf{10.00} \\
+Travel             &  3.50 &  1.50 & \textbf{5.00} \\
+Contingency        &  3.00 &  2.00 & \textbf{5.00} \\
+\midrule
+\textbf{Total}     & \textbf{113.84} & \textbf{93.46} & \textbf{\color{theme}207.30} \\
+\bottomrule
+\end{tabular}
+\column{0.40\textwidth}
+\begin{tikzpicture}[font=\scriptsize, y=0.035cm]
+  \foreach \v/\lab/\col [count=\i] in {84.61/Y1/accent, 39.61/Y2/theme!70, 41.55/Y3/theme!70, 41.55/Y4/theme!70} {
+    \fill[\col] (1.15*\i-0.4,0) rectangle (1.15*\i+0.4,\v);
+    \node[above] at (1.15*\i,\v) {\v};
+    \node[below] at (1.15*\i,0) {\lab};
+  }
+  \draw[ink!40] (0.5,0) -- (5.1,0);
+  \node[anchor=west, font=\scriptsize, text=ink!60] at (0.5,100) {year-wise, \Rs lakh};
+\end{tikzpicture}
+\vspace{0.4em}
+\begin{itemize}\footnotesize
+  \item Half the budget is people: one JRF and one RA at each site, 48 months
+  \item Equipment only in year 1
+  \item Travel and contingency within the ARG ceiling of \Rs 5 lakh each
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ─── 8. Equipment ──────────────────────────────────────────────────────────
+\begin{frame}{Equipment: \Rs 46.89 lakh, all in year 1}
+\footnotesize\renewcommand{\arraystretch}{1.25}
+\begin{columns}[T,onlytextwidth]
+\column{0.49\textwidth}
+\textbf{\color{iith}IIT Hyderabad} \hfill \textbf{\Rs 29.44 L}\\[2pt]
+\begin{tabularx}{\linewidth}{@{}X r@{}}
+\toprule
+NVIDIA RTX PRO 6000 Blackwell GPU, 96\,GB\newline\textcolor{ink!60}{WP1, WP2: GPU attacks and ML training} & 22.54 \\
+AMD EPYC 4565P server (Supermicro)\newline\textcolor{ink!60}{WP4: memory-encryption test bed, SME and SEV-SNP} & 3.50 \\
+Apple M-series Mac mini\newline\textcolor{ink!60}{WP4: Arm pointer-authentication target} & 1.20 \\
+Two laptops for project staff & 2.20 \\
+\bottomrule
+\end{tabularx}
+\column{0.49\textwidth}
+\textbf{\color{iitbh}IIT Bhilai} \hfill \textbf{\Rs 17.45 L}\\[2pt]
+\begin{tabularx}{\linewidth}{@{}X r@{}}
+\toprule
+NewAE CW310 board, Kintex-7 K410T FPGA\newline\textcolor{ink!60}{WP3, WP5: unrolled targets, 4$\times$ current capacity} & 8.50 \\
+Near-field EM probe set with preamplifier\newline\textcolor{ink!60}{WP3: locate vulnerable regions of the circuit} & 6.75 \\
+Two laptops for project staff & 2.20 \\
+\bottomrule
+\end{tabularx}
+\end{columns}
+\vspace{0.7em}
+\begin{beamercolorbox}[rounded=true,sep=6pt]{block body}\small
+\textbf{\color{theme}Not requested:} workstations, oscilloscopes, fault injectors.
+The NQM-funded bench at IIT Bhilai (ChipWhisperer-Husky, ChipSHOUTER EMFI, CW305 targets) and existing GPU workstations already cover them.
+\end{beamercolorbox}
+\end{frame}
+
+% ─── 9. Close ──────────────────────────────────────────────────────────────
+\begin{frame}{DARC in one line}
+\vspace{1.2em}
+\begin{center}
+{\Large Analyse today's low-latency ciphers,\\[0.3em] then design \textbf{\color{theme}India's own}.}
+\end{center}
+\vspace{1.2em}
+\begin{columns}[T,onlytextwidth]
+\column{0.32\textwidth}\centering\small
+\textbf{\color{theme}Attacks}\\ on deployed ciphers and their hardware
+\column{0.32\textwidth}\centering\small
+\textbf{\color{theme}Open tools}\\ for the community and standards bodies
+\column{0.32\textwidth}\centering\small
+\textbf{\color{theme}People}\\ 2 PhDs and 2 postdocs across two IITs
+\end{columns}
+\vspace{1.6em}
+\begin{center}
+\circlogo{logos/iith-emblem.png}{1.1cm}{iith}\hspace{1.5em}
+{\large\bfseries\color{accent!90!black} Thank you}\hspace{1.5em}
+\circlogo{logos/iitbh.png}{1.1cm}{iitbh}
+\end{center}
+\end{frame}
+
+\end{document}
