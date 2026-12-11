@@ -9,7 +9,7 @@ Respected committee members, I am Shibam Ghosh from IIT Hyderabad. I present DAR
 **Slide 2: Why low-latency cryptography**
 
 In this research, we study symmetric-key ciphers with efficient hardware implementations. Our key metric is latency: the time delay from input to output, which in hardware is the circuit's longest path.
-We see three gaps. First, these new designs have little third-party cryptanalysis and no tailored tools. Second, a fully unrolled circuit exposes every round to implementation attacks such as faults. Third, India has no indigenous low-latency cipher built with all these threats in mind.
+We see three research gaps. First, these new designs have little third-party cryptanalysis and no tailored tools. Second, a fully unrolled circuit exposes every round to implementation attacks such as fault attacks. Third, India has no indigenous low-latency cipher built with all these threats in mind.
 
 **Slide 3: Applications**
 
@@ -17,7 +17,7 @@ Such ciphers are needed wherever security sits on the critical path: memory encr
 
 **Slide 4: Attack landscape**
 
-These threats are practical. We have seen many such important attacks in the literature. These attacks target various components, such as memory and caches. Fault attacks, shown in red, are equally serious: they have been used against Arm TrustZone and Intel SGX. We want cryptography designed against such attacks from the algorithm level.
+These threats are practical. We have seen many of such important attacks in the literature. These attacks target various components, such as memory and caches. Fault attacks, shown in red, are equally serious: they have been used against Arm TrustZone and Intel SGX. We want cryptography designed against such attacks from the algorithm level.
 
 **Slide 5: Protecting data in use**
 
