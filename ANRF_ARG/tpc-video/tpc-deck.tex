@@ -4,7 +4,7 @@
 \usepackage[default]{sourcesanspro}
 \usepackage{booktabs,array,tabularx}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,calc,shapes.misc,fit,backgrounds,shadows}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.misc,shapes.geometric,fit,backgrounds,shadows}
 
 % ── palette (from the proposal) ─────────────────────────────────────────────
 \definecolor{theme}{HTML}{0E5A8A}
@@ -417,6 +417,149 @@ The NQM-funded bench at IIT Bhilai (ChipWhisperer-Husky, ChipSHOUTER EMFI, CW305
 {\large\bfseries\color{accent!90!black} Thank you}\hspace{1.5em}
 \circlogo{logos/iitbh.png}{1.1cm}{iitbh}
 \end{center}
+\end{frame}
+
+% ═══ Backup slides: not in the video, for questions in the live session ═══
+\appendix
+
+% ─── B1. Timeline ──────────────────────────────────────────────────────────
+\begin{frame}{Backup: timeline and milestones}
+\vspace{-0.3em}
+\begin{center}
+\begin{tikzpicture}[x=0.215cm, y=-0.5cm, font=\scriptsize,
+    ms/.style={diamond, fill=accent, draw=accent!60!black, inner sep=1.6pt}]
+  % year bands
+  \foreach \y in {0,1,2,3} {
+    \fill[softbg] (12*\y+0.15,-0.75) rectangle (12*\y+11.85,5.5);
+    \node[font=\scriptsize\bfseries, text=theme] at (12*\y+6,-1.05) {Year \the\numexpr\y+1\relax};
+  }
+  % 3+1 review line
+  \draw[accent!90!black, dashed, line width=0.9pt] (36,-1.35) -- (36,5.55);
+  \node[anchor=south, font=\tiny\bfseries, text=accent!90!black] at (36,-1.35) {3+1 review};
+  % rows: label, start, end, colour
+  \foreach \lab/\s/\e/\col [count=\r from 0] in {
+      {WP1 Automated cryptanalysis}/1/30/iith,
+      {WP2 ML--classical hybrid}/7/36/iith,
+      {WP3 Physical attacks}/7/42/iitbh,
+      {WP4 Microarchitecture}/19/48/theme,
+      {WP5 Design criteria, DARC}/19/48/theme,
+      {WP6 Training, open source}/1/48/theme} {
+    \node[anchor=east, text=ink] at (-0.6,\r) {\lab};
+    \fill[\col!70, rounded corners=1.5pt] (\s-1+0.2,\r-0.15) rectangle (\e-0.2,\r+0.15);
+  }
+  % milestones: month, row, label
+  \foreach \m/\r/\lab in {12/0/M1, 24/0/M3, 36/1/M4, 24/2/M2, 36/2/M5, 42/3/M6, 42/4/M7, 48/5/M8} {
+    \node[ms] at (\m-0.5,\r) {};
+    \node[anchor=south, font=\tiny\bfseries, text=ink] at (\m-0.5,\r-0.2) {\lab};
+  }
+\end{tikzpicture}
+\end{center}
+\vspace{-0.7em}
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\column{0.5\textwidth}
+\textbf{\color{theme}M1--M4: checkpoints for the 3+1 review}\\[1pt]
+\tgt M1 (m\,12) first attack result submitted\\
+\tgt M2 (m\,24) fault-analysis tool released\\
+\tgt M3 (m\,24) constraint-model library v1 public\\
+\tgt M4 (m\,36) hybrid ML framework validated
+\column{0.5\textwidth}
+\textbf{\color{theme}M5--M8}\\[1pt]
+\tgt M5 (m\,36) fault attack validated on hardware\\
+\tgt M6 (m\,42) mechanism analysis submitted\\
+\tgt M7 (m\,42) \cipher{DARC} specification public\\
+\tgt M8 (m\,48) final report; all artifacts public
+\end{columns}
+\end{frame}
+
+% ─── B2. Feasibility ───────────────────────────────────────────────────────
+\begin{frame}{Backup: why this is feasible in 48 months}
+\small
+\begin{columns}[T,onlytextwidth]
+\column{0.49\textwidth}
+\textbf{\color{theme}Every thrust starts from a published result}\\[4pt]
+\footnotesize
+\renewcommand{\arraystretch}{1.2}\begin{tabularx}{\linewidth}{@{}>{\bfseries}l >{\raggedright\arraybackslash}X@{}}
+\toprule
+O1 & Attacks on 3 of the 4 targets: \cipher{QARMA} (PAC), \cipher{ARADI} 14/16 rounds, \cipher{SCARF} (ASIACRYPT 2024) \\
+O2 & \textsf{ToFA} (TCHES 2025) and \textsf{DiFA}: fault attacks validated on hardware at IIT Bhilai \\
+O3 & Arm PAC already analysed; \cipher{SCARF} is the cache-randomisation cipher \\
+O4 & PI co-designed \cipher{QARMAv2} and \cipher{ChiLow} \\
+\bottomrule
+\end{tabularx}
+\column{0.49\textwidth}
+\textbf{\color{theme}Risks and fall-backs}\\[4pt]
+\footnotesize
+\renewcommand{\arraystretch}{1.2}\begin{tabularx}{\linewidth}{@{}>{\raggedright}p{2.6cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{If \dots} & \textbf{then \dots} \\
+\midrule
+no better attack is found & a proven solver bound is still a publishable evaluation \\
+ML adds nothing & the classical part of the framework stands alone \\
+EMFI on unrolled targets is hard & bench is already running; the tool (D4) does not depend on it \\
+recruitment is slow & RA posts can start with internal candidates \\
+\cipher{DARC} runs late & starts only in month 19; fall-back is criteria plus a candidate spec \\
+\bottomrule
+\end{tabularx}
+\end{columns}
+\end{frame}
+
+% ─── B3. Budget by site and year ───────────────────────────────────────────
+\begin{frame}{Backup: budget by site and year}
+\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}l r r r r r@{}}
+\toprule
+\textcolor{ink!60}{\Rs lakh, incl.\ overhead} & \textbf{Y1} & \textbf{Y2} & \textbf{Y3} & \textbf{Y4} & \textbf{Total} \\
+\midrule
+\textcolor{iith}{\bfseries IIT Hyderabad} & 49.22 & 20.73 & 21.95 & 21.95 & \textbf{113.84} \\
+\textcolor{iitbh}{\bfseries IIT Bhilai}   & 35.38 & 18.88 & 19.60 & 19.60 & \textbf{93.46} \\
+\midrule
+\textbf{Total} & \textbf{84.61} & \textbf{39.61} & \textbf{41.55} & \textbf{41.55} & \textbf{\color{theme}207.30} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{0.3em}
+\begin{columns}[T,onlytextwidth]
+\column{0.49\textwidth}
+\textbf{\color{theme}Personnel, per site} (same at both)\\[2pt]
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}X r@{}}
+\toprule
+JRF, SRF from year 3 (PhD student) & 22.31 \\
+Research Associate-I, 48 months & 30.62 \\
+\midrule
+\textbf{Per site} & \textbf{52.93} \\
+\bottomrule
+\end{tabularx}
+\column{0.49\textwidth}
+\textbf{\color{theme}Why year 1 is high}\\[2pt]
+\footnotesize
+\tgt All equipment (46.89 L) is bought in year 1\\
+\tgt Recurring cost is flat, about 40 L a year\\
+\tgt Overhead is spread evenly: 4.74 L a year at IITH, 3.89 L at IIT Bhilai\\
+\tgt Travel and contingency are at the ARG ceiling of 5 L each
+\end{columns}
+\end{frame}
+
+% ─── B4. Other support ─────────────────────────────────────────────────────
+\begin{frame}{Backup: other support of the investigators}
+\footnotesize\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X l l >{\raggedright\arraybackslash}X@{}}
+\toprule
+& \textbf{Project, agency} & \textbf{Amount} & \textbf{Period} & \textbf{Overlap with DARC} \\
+\midrule
+SG & SEED grant, IIT Hyderabad & 35 L & 2026--28 & None: ZK-friendly primitives \\
+DS & DASH: digital cash on CBDC, IBITF (DIAL) & 75 L (IIT Bhilai share) & 2025--28 & None: CBDC protocols, hardware wallet \\
+DS & NQM PIPETA: fault attacks on NIST post-quantum standards & 1.81 cr (IIT Bhilai) & 2025--29 & None: post-quantum, not symmetric. Its fault bench is reused here, so no injector is requested \\
+DS & SERB MATRICS: higher-order derivatives & 6.6 L & 2024--27 & None: hash zero-sums; ends Jan 2027 \\
+\bottomrule
+\end{tabularx}
+\vspace{0.8em}
+\begin{beamercolorbox}[rounded=true,sep=6pt]{block body}\small
+MeitY FinTeQ (quantum-safe financial transactions, DS as PI) was completed in September 2026.
+Neither investigator exceeds the permitted number of ANRF/SERB projects.
+\end{beamercolorbox}
 \end{frame}
 
 \end{document}
