@@ -1,0 +1,139 @@
+\documentclass[11pt,a4paper]{article}
+% Revised budget after the TPC meeting of 14 Dec 2026. Source of figures: revised-budget.md
+\usepackage[T1]{fontenc}
+\usepackage[default]{sourcesanspro}
+\usepackage[margin=2.2cm,top=2cm]{geometry}
+\usepackage{booktabs,array,tabularx,xcolor,enumitem}
+\usepackage[hidelinks]{hyperref}
+\definecolor{theme}{HTML}{0E5A8A}
+\definecolor{accent}{HTML}{F39C12}
+\definecolor{softbg}{HTML}{F2F7FB}
+\definecolor{ink}{HTML}{22313F}
+\color{ink}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}p{2.55cm}}
+\newcommand{\sect}[1]{\par\vspace{8pt}{\large\bfseries\color{theme}#1}\par\vspace{2pt}}
+\newcommand{\sub}[1]{\hspace*{1em}\textcolor{ink!70}{--\,#1}}
+
+\begin{document}
+
+{\LARGE\bfseries\color{theme}DARC: Revised Budget}\par\vspace{2pt}
+{\large Design and Analysis of Rapid Cryptography \quad\textbar\quad ANRF/ARG/2026/010258}\par\vspace{4pt}
+Shibam Ghosh (PI), IIT Hyderabad \quad\textbullet\quad Dhiman Saha (Co-PI), IIT Bhilai\par
+\vspace{2pt}{\color{accent}\rule{\linewidth}{1.2pt}}
+
+\sect{Changes requested by the TPC (14 December 2026)}
+\begin{enumerate}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
+  \item The project duration is reduced from four years to \textbf{three years}.
+  \item The GPU (NVIDIA RTX PRO 6000 Blackwell, Rs 22,53,800) is \textbf{withdrawn}.
+        GPU-accelerated attacks and ML training will use shared compute from the IndiaAI Mission.
+\end{enumerate}
+Personnel and consumables keep their submitted years 1--3; year~4 is removed.
+Travel and contingency keep their submitted totals, redistributed over the three years.
+Staffing remains one JRF (SRF from year~3) and one Research Associate-I per institute, now for 36 months.
+All other equipment is retained. Overhead is 20\% of the non-overhead total, as computed by the portal.
+
+\sect{Summary (amounts in Rs)}
+\begin{tabular}{@{}l R R R R@{}}
+\toprule
+\textbf{Head} & \textbf{IIT Hyderabad} & \textbf{IIT Bhilai} & \textbf{Revised total} & \textcolor{ink!60}{\textbf{Submitted}} \\
+\midrule
+Research Personnel & 39,22,800 & 39,22,800 & 78,45,600 & \textcolor{ink!60}{1,05,86,400} \\
+Equipment          &  6,90,016 & 17,45,016 & 24,35,032 & \textcolor{ink!60}{46,88,832} \\
+Consumables        &  4,50,000 &  3,00,000 &  7,50,000 & \textcolor{ink!60}{10,00,000} \\
+Travel             &  3,50,000 &  1,50,000 &  5,00,000 & \textcolor{ink!60}{5,00,000} \\
+Contingency        &  3,00,000 &  2,00,000 &  5,00,000 & \textcolor{ink!60}{5,00,000} \\
+Overhead (20\%)    & 11,42,563 & 12,63,563 & 24,06,126 & \textcolor{ink!60}{34,55,046} \\
+\midrule
+\textbf{Total} & \textbf{68,55,379} & \textbf{75,81,379} & \textbf{\color{theme}1,44,36,758} & \textcolor{ink!60}{\textbf{2,07,30,278}} \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+Reduction: \textbf{Rs 62,93,520 (30\%)}.\\
+Year-wise project total: Year~1 Rs 62,95,073;\ Year~2 Rs 39,98,841;\ Year~3 Rs 41,42,844.
+
+\sect{IIT Hyderabad: year-wise (amounts in Rs)}
+\begin{tabular}{@{}l R R R R@{}}
+\toprule
+\textbf{Head} & \textbf{Year 1} & \textbf{Year 2} & \textbf{Year 3} & \textbf{Total} \\
+\midrule
+Research Personnel & 12,54,000 & 12,98,400 & 13,70,400 & 39,22,800 \\
+\sub{JRF/SRF (PhD student)} & \textcolor{ink!70}{4,88,400} & \textcolor{ink!70}{5,32,800} & \textcolor{ink!70}{6,04,800} & \textcolor{ink!70}{16,26,000} \\
+\sub{Research Associate-I} & \textcolor{ink!70}{7,65,600} & \textcolor{ink!70}{7,65,600} & \textcolor{ink!70}{7,65,600} & \textcolor{ink!70}{22,96,800} \\
+Consumables & 1,50,000 & 1,50,000 & 1,50,000 & 4,50,000 \\
+Travel      & 1,00,000 & 1,25,000 & 1,25,000 & 3,50,000 \\
+Contingency & 1,00,000 & 1,00,000 & 1,00,000 & 3,00,000 \\
+Equipment   & 6,90,016 & 0 & 0 & 6,90,016 \\
+Overhead    & 3,80,854 & 3,80,854 & 3,80,855 & 11,42,563 \\
+\midrule
+\textbf{Grand Total} & \textbf{26,74,870} & \textbf{20,54,254} & \textbf{21,26,255} & \textbf{68,55,379} \\
+\bottomrule
+\end{tabular}
+
+\newpage
+\sect{IIT Bhilai: year-wise (amounts in Rs)}
+\begin{tabular}{@{}l R R R R@{}}
+\toprule
+\textbf{Head} & \textbf{Year 1} & \textbf{Year 2} & \textbf{Year 3} & \textbf{Total} \\
+\midrule
+Research Personnel & 12,54,000 & 12,98,400 & 13,70,400 & 39,22,800 \\
+\sub{JRF/SRF (PhD student)} & \textcolor{ink!70}{4,88,400} & \textcolor{ink!70}{5,32,800} & \textcolor{ink!70}{6,04,800} & \textcolor{ink!70}{16,26,000} \\
+\sub{Research Associate-I} & \textcolor{ink!70}{7,65,600} & \textcolor{ink!70}{7,65,600} & \textcolor{ink!70}{7,65,600} & \textcolor{ink!70}{22,96,800} \\
+Consumables & 1,00,000 & 1,00,000 & 1,00,000 & 3,00,000 \\
+Travel      &   50,000 &   50,000 &   50,000 & 1,50,000 \\
+Contingency &   50,000 &   75,000 &   75,000 & 2,00,000 \\
+Equipment   & 17,45,016 & 0 & 0 & 17,45,016 \\
+Overhead    & 4,21,187 & 4,21,187 & 4,21,189 & 12,63,563 \\
+\midrule
+\textbf{Grand Total} & \textbf{36,20,203} & \textbf{19,44,587} & \textbf{20,16,589} & \textbf{75,81,379} \\
+\bottomrule
+\end{tabular}
+
+\sect{Equipment (all in year 1, amounts in Rs)}
+\begin{tabularx}{\linewidth}{@{}l X r@{}}
+\toprule
+\textbf{Site} & \textbf{Item and purpose} & \textbf{Cost} \\
+\midrule
+IITH & Supermicro AS-3015A-I server, AMD EPYC 4565P, 64\,GB DDR5 ECC, 1\,TB NVMe (indicative, incl.\ GST).
+       Memory-encryption test bed (SME, SEV-SNP) for WP4. & 3,50,000 \\
+IITH & Apple Mac mini (M-series). Arm pointer-authentication target for WP4. & 1,20,000 \\
+IITH & Two laptops (HP 440 G11) for the JRF and RA. & 2,20,016 \\
+\addlinespace
+IIT Bhilai & NewAE CW310 Bergen Board, Kintex-7 K410T (indicative, incl.\ duties and GST).
+       Larger FPGA target for unrolled designs and \textsf{DARC} candidates (WP3, WP5). & 8,50,000 \\
+IIT Bhilai & Near-field EM probe set with preamplifier (indicative, incl.\ duties and GST).
+       Locates vulnerable regions of unrolled circuits (WP3). & 6,75,000 \\
+IIT Bhilai & Two laptops (HP 440 G11) for the JRF and RA. & 2,20,016 \\
+\midrule
+\multicolumn{2}{@{}l}{\textbf{Total equipment}} & \textbf{24,35,032} \\
+\bottomrule
+\end{tabularx}
+
+\sect{Justification of revised heads}
+\textbf{Equipment, IIT Hyderabad.}
+No GPU is requested.
+GPU-accelerated attack implementations (WP1) and ML training (WP2) will run on shared compute from the IndiaAI Mission,
+backed by the existing GPU workstations at IIT Bhilai.
+
+\textbf{Research Personnel (each institute).}
+One JRF (upgraded to SRF from year~3 as per ANRF norms) and one Research Associate-I for 36 months,
+at ANRF rates plus HRA. Roles are unchanged:
+at IIT Hyderabad, a PhD on automated and ML-assisted cryptanalysis and an RA on the constraint-model library and GPU attacks;
+at IIT Bhilai, a PhD on fault analysis of unrolled implementations and an RA on hardware targets, fault campaigns and \textsf{DARC} benchmarking.
+
+\textbf{Consumables.}
+IIT Hyderabad: solver licences (Gurobi/CPLEX academic), software subscriptions, and usage charges for IndiaAI Mission compute where applicable.
+IIT Bhilai: FPGA boards and target chips, EMFI probe tips, components and cabling.
+
+\textbf{Travel and contingency.}
+Totals unchanged from the submission (Rs 5 lakh each, the ARG ceiling), redistributed over three years.
+Travel covers inter-institute visits and conference presentations; contingency covers short-term intern stipends,
+open-access charges, registration fees and minor spares.
+
+\textbf{Overhead.} 20\% of the non-overhead total, as per ANRF norms, payable to the two host institutes.
+
+\end{document}
